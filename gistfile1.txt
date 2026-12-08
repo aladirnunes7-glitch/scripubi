@@ -145,7 +145,7 @@
         });
     }
 
-    // UI Mobile Otimizada e Compacta (paleta #080c10 / #111820 / #161e28 / #00e5ff / #00ff88 / #ff4466)
+    // UI Mobile Otimizada e Compacta
     var F = document.createElement('div');
     F.style.boxSizing = 'border-box';
     F.style.position = 'fixed';
@@ -169,7 +169,7 @@
     F.style.backdropFilter = 'blur(8px)';
     document.body.appendChild(F);
 
-    // Cabeçalho com link clicável em ciano e botão Minimizar
+    // Cabeçalho com link clicável
     let isMinimized = false;
     let headerBar = document.createElement('div');
     headerBar.style.boxSizing = 'border-box';
@@ -209,14 +209,6 @@
         e.stopPropagation();
         e.stopImmediatePropagation();
     }, true);
-
-    brandLink.addEventListener('click', e => {
-        e.stopPropagation();
-        if (!e.defaultPrevented) {
-            window.open('https://brycelarkin.xyz', '_blank', 'noopener,noreferrer');
-            e.preventDefault();
-        }
-    });
 
     let minBtn = document.createElement('button');
     minBtn.type = 'button';
@@ -322,25 +314,22 @@
 
     function updateTransform() {
         var target = document.querySelector('video#main-video') || document.querySelector('img[data-test-video="true"]');
-        console.log('Elemento alvo encontrado:', target);
         if (target) {
             target.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoomLevel})`;
-        } else {
-            console.log('AVISO: Nenhum elemento de vídeo ou imagem encontrado');
         }
     }
 
-    // Joystick analógico de movimentação
+    // Joystick analógico de movimentação - CORRIGIDO
     let joyWrap = document.createElement('div');
     joyWrap.style.marginTop = '8px';
-    joyWrap.style.padding = '6px';
+    joyWrap.style.padding = '8px';
     joyWrap.style.borderRadius = '10px';
     joyWrap.style.background = '#161e28';
     joyWrap.style.border = '1px solid rgba(0, 229, 255, 0.16)';
     joyWrap.style.display = 'flex';
     joyWrap.style.flexDirection = 'column';
     joyWrap.style.alignItems = 'center';
-    joyWrap.style.gap = '4px';
+    joyWrap.style.gap = '6px';
 
     let joyHeader = document.createElement('div');
     joyHeader.style.width = '100%';
@@ -363,8 +352,20 @@
     joyHeader.appendChild(joyCoord);
     joyWrap.appendChild(joyHeader);
 
+    // Container do joystick com botões de controle
+    let joyContainer = document.createElement('div');
+    joyContainer.style.position = 'relative';
+    joyContainer.style.width = '140px';
+    joyContainer.style.height = '140px';
+    joyContainer.style.display = 'flex';
+    joyContainer.style.alignItems = 'center';
+    joyContainer.style.justifyContent = 'center';
+
     let joyPad = document.createElement('div');
-    joyPad.style.position = 'relative';
+    joyPad.style.position = 'absolute';
+    joyPad.style.left = '50%';
+    joyPad.style.top = '50%';
+    joyPad.style.transform = 'translate(-50%, -50%)';
     joyPad.style.width = '84px';
     joyPad.style.height = '84px';
     joyPad.style.borderRadius = '50%';
@@ -387,10 +388,64 @@
     joyKnob.style.border = '2px solid #e8edf2';
     joyKnob.style.boxShadow = '0 4px 12px rgba(0, 229, 255, 0.35)';
     joyKnob.style.pointerEvents = 'none';
-    joyKnob.style.transition = 'transform 0.12s ease';
 
     joyPad.appendChild(joyKnob);
-    joyWrap.appendChild(joyPad);
+    joyContainer.appendChild(joyPad);
+
+    // Botões de controle (cima, baixo, esquerda, direita)
+    const directionButtons = [
+        { label: '▲', pos: { top: '0px', left: '50%', transform: 'translateX(-50%)' }, dir: [0, -1] },
+        { label: '▼', pos: { bottom: '0px', left: '50%', transform: 'translateX(-50%)' }, dir: [0, 1] },
+        { label: '◄', pos: { top: '50%', left: '0px', transform: 'translateY(-50%)' }, dir: [-1, 0] },
+        { label: '►', pos: { top: '50%', right: '0px', transform: 'translateY(-50%)' }, dir: [1, 0] }
+    ];
+
+    const dirStep = 8;
+    let directionPressed = { up: false, down: false, left: false, right: false };
+
+    directionButtons.forEach(({ label, pos, dir }, idx) => {
+        let btn = document.createElement('button');
+        btn.innerText = label;
+        btn.style.position = 'absolute';
+        btn.style.width = '24px';
+        btn.style.height = '24px';
+        btn.style.padding = '0';
+        btn.style.borderRadius = '6px';
+        btn.style.border = '1px solid rgba(0, 229, 255, 0.4)';
+        btn.style.background = 'rgba(0, 229, 255, 0.12)';
+        btn.style.color = '#00e5ff';
+        btn.style.fontWeight = '800';
+        btn.style.fontSize = '11px';
+        btn.style.cursor = 'pointer';
+        btn.style.transition = 'all 0.1s ease';
+
+        Object.assign(btn.style, pos);
+
+        const keyMap = ['up', 'down', 'left', 'right'];
+        const key = keyMap[idx];
+
+        btn.addEventListener('pointerdown', () => {
+            directionPressed[key] = true;
+            btn.style.background = 'rgba(0, 229, 255, 0.35)';
+            btn.style.transform = (pos.transform || '') + ' scale(0.9)';
+        });
+
+        btn.addEventListener('pointerup', () => {
+            directionPressed[key] = false;
+            btn.style.background = 'rgba(0, 229, 255, 0.12)';
+            btn.style.transform = pos.transform || '';
+        });
+
+        btn.addEventListener('pointercancel', () => {
+            directionPressed[key] = false;
+            btn.style.background = 'rgba(0, 229, 255, 0.12)';
+            btn.style.transform = pos.transform || '';
+        });
+
+        joyContainer.appendChild(btn);
+    });
+
+    joyWrap.appendChild(joyContainer);
     content.appendChild(joyWrap);
 
     let draggingJoy = false;
@@ -398,7 +453,10 @@
     const baseMaxOffset = 60;
 
     function syncJoystickUI(dx, dy) {
+        // Suavizar a transição
+        joyKnob.style.transition = draggingJoy ? 'none' : 'transform 0.12s ease';
         joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+
         const zoomFactor = Math.max(1, zoomLevel);
         const scaledMax = baseMaxOffset / zoomFactor;
         offsetX = clampOffset(Math.round((dx / maxRadius) * scaledMax));
@@ -425,7 +483,6 @@
         draggingJoy = true;
         joyPad.setPointerCapture(e.pointerId);
         joyPad.style.cursor = 'grabbing';
-        joyKnob.style.transition = 'none';
         updateJoystickFromPointer(e.clientX, e.clientY);
     });
 
@@ -438,16 +495,34 @@
         if (!draggingJoy) return;
         draggingJoy = false;
         joyPad.style.cursor = 'grab';
-        joyKnob.style.transition = 'transform 0.16s ease';
+        // Voltar suavemente ao centro
+        joyKnob.style.transition = 'transform 0.2s ease';
         syncJoystickUI(0, 0);
     }
 
     joyPad.addEventListener('pointerup', releaseJoystick);
     joyPad.addEventListener('pointercancel', releaseJoystick);
-    joyPad.addEventListener('dblclick', () => {
-        joyKnob.style.transition = 'transform 0.16s ease';
-        syncJoystickUI(0, 0);
+    joyPad.addEventListener('pointerleave', e => {
+        if (draggingJoy) releaseJoystick();
     });
+
+    // Atualizar posição com botões de direção
+    setInterval(() => {
+        if (Object.values(directionPressed).some(v => v)) {
+            let newX = offsetX;
+            let newY = offsetY;
+
+            if (directionPressed.left) newX -= dirStep;
+            if (directionPressed.right) newX += dirStep;
+            if (directionPressed.up) newY -= dirStep;
+            if (directionPressed.down) newY += dirStep;
+
+            offsetX = clampOffset(newX);
+            offsetY = clampOffset(newY);
+            joyCoord.innerText = `${offsetX}, ${offsetY}`;
+            updateTransform();
+        }
+    }, 50);
 
     // Toggle Movimentação Viva
     let liveMoveDiv = document.createElement('div');
@@ -479,7 +554,7 @@
     liveMoveDiv.appendChild(liveMoveToggle);
     content.appendChild(liveMoveDiv);
 
-    // Controles de Zoom e Ruído com botões − e +
+    // Controles de Zoom e Ruído
     function createStepControl(icon, label, min, max, step, initialVal, onChange) {
         let wrap = document.createElement('div');
         wrap.style.marginTop = '7px';
@@ -583,7 +658,6 @@
 
     async function startImageStream() {
         let videoEl = document.querySelector('video#main-video');
-        console.log('Elemento de vídeo encontrado em startImageStream:', videoEl);
         if (videoEl && currentImageObj) {
             var canvas = document.createElement('canvas');
             let ctx = canvas.getContext('2d', {
