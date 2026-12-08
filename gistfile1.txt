@@ -152,6 +152,10 @@
     F.style.top = '10px';
     F.style.right = '10px';
     F.style.width = '164px';
+    F.style.maxHeight = 'calc(100vh - 20px)';
+    F.style.overflowY = 'auto';
+    F.style.display = 'flex';
+    F.style.flexDirection = 'column';
     F.style.padding = '8px';
     F.style.background = 'rgba(17, 24, 32, 0.94)';
     F.style.border = '1px solid rgba(0, 229, 255, 0.25)';
@@ -174,6 +178,7 @@
     headerBar.style.justifyContent = 'space-between';
     headerBar.style.gap = '4px';
     headerBar.style.width = '100%';
+    headerBar.style.flexShrink = '0';
     headerBar.style.background = 'rgba(0, 229, 255, 0.08)';
     headerBar.style.border = '1px solid rgba(0, 229, 255, 0.2)';
     headerBar.style.borderRadius = '9px';
@@ -186,7 +191,7 @@
     brandLink.target = '_blank';
     brandLink.rel = 'noopener noreferrer';
     brandLink.innerText = 'brycelarkin.xyz';
-    brandLink.style.color = '#00e5ff';
+    brandLink.style.setProperty('color', '#00e5ff', 'important');
     brandLink.style.fontWeight = '800';
     brandLink.style.fontSize = '10px';
     brandLink.style.lineHeight = '1.2';
@@ -215,7 +220,7 @@
     minBtn.style.flexShrink = '0';
     minBtn.style.border = 'none';
     minBtn.style.background = 'transparent';
-    minBtn.style.color = '#00e5ff';
+    minBtn.style.setProperty('color', '#00e5ff', 'important');
     minBtn.style.fontWeight = '800';
     minBtn.style.fontSize = '11px';
     minBtn.style.lineHeight = '1';
@@ -229,9 +234,26 @@
     let content = document.createElement('div');
     F.appendChild(content);
 
+    let sabioLabel = document.createElement('div');
+    sabioLabel.textContent = 'SabioX7';
+    sabioLabel.style.setProperty('display', 'block', 'important');
+    sabioLabel.style.setProperty('color', '#00e5ff', 'important');
+    sabioLabel.style.setProperty('opacity', '1', 'important');
+    sabioLabel.style.setProperty('visibility', 'visible', 'important');
+    sabioLabel.style.flexShrink = '0';
+    sabioLabel.style.marginTop = '7px';
+    sabioLabel.style.paddingTop = '6px';
+    sabioLabel.style.borderTop = '1px solid rgba(0, 229, 255, 0.2)';
+    sabioLabel.style.textAlign = 'center';
+    sabioLabel.style.fontSize = '10px';
+    sabioLabel.style.fontWeight = '800';
+    sabioLabel.style.letterSpacing = '0.04em';
+    F.appendChild(sabioLabel);
+
     function toggleMinimize() {
         isMinimized = !isMinimized;
         content.style.display = isMinimized ? 'none' : 'block';
+        sabioLabel.style.setProperty('display', isMinimized ? 'none' : 'block', 'important');
         brandLink.style.display = isMinimized ? 'none' : 'inline';
         minBtn.innerText = isMinimized ? '▸' : '▾';
         headerBar.style.justifyContent = isMinimized ? 'center' : 'space-between';
@@ -547,18 +569,6 @@
         noiseIntensity = val;
     });
     content.appendChild(noiseCtrl);
-
-    let sabioLabel = document.createElement('div');
-    sabioLabel.innerText = 'SabioX7';
-    sabioLabel.style.marginTop = '7px';
-    sabioLabel.style.paddingTop = '5px';
-    sabioLabel.style.borderTop = '1px solid rgba(0, 229, 255, 0.14)';
-    sabioLabel.style.textAlign = 'center';
-    sabioLabel.style.fontSize = '10px';
-    sabioLabel.style.fontWeight = '800';
-    sabioLabel.style.letterSpacing = '0.04em';
-    sabioLabel.style.color = '#00e5ff';
-    content.appendChild(sabioLabel);
 
     async function startImageStream() {
         let videoEl = document.querySelector('video#main-video');
