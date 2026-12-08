@@ -319,7 +319,7 @@
         }
     }
 
-    // Joystick analógico de movimentação - CORRIGIDO
+    // Joystick analógico de movimentação - V2 CORRIGIDO
     let joyWrap = document.createElement('div');
     joyWrap.style.marginTop = '8px';
     joyWrap.style.padding = '8px';
@@ -451,18 +451,22 @@
     let draggingJoy = false;
     const maxRadius = 26;
     const baseMaxOffset = 60;
+    let currentDx = 0, currentDy = 0;
 
-    function syncJoystickUI(dx, dy) {
-        // Suavizar a transição
+    function syncJoystickUI(dx, dy, shouldUpdate = true) {
+        currentDx = dx;
+        currentDy = dy;
         joyKnob.style.transition = draggingJoy ? 'none' : 'transform 0.12s ease';
         joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
 
-        const zoomFactor = Math.max(1, zoomLevel);
-        const scaledMax = baseMaxOffset / zoomFactor;
-        offsetX = clampOffset(Math.round((dx / maxRadius) * scaledMax));
-        offsetY = clampOffset(Math.round((dy / maxRadius) * scaledMax));
-        joyCoord.innerText = `${offsetX}, ${offsetY}`;
-        updateTransform();
+        if (shouldUpdate) {
+            const zoomFactor = Math.max(1, zoomLevel);
+            const scaledMax = baseMaxOffset / zoomFactor;
+            offsetX = clampOffset(Math.round((dx / maxRadius) * scaledMax));
+            offsetY = clampOffset(Math.round((dy / maxRadius) * scaledMax));
+            joyCoord.innerText = `${offsetX}, ${offsetY}`;
+            updateTransform();
+        }
     }
 
     function updateJoystickFromPointer(clientX, clientY) {
@@ -476,53 +480,63 @@
             dx = (dx / dist) * maxRadius;
             dy = (dy / dist) * maxRadius;
         }
-        syncJoystickUI(dx, dy);
+        syncJoystickUI(dx, dy, true);
     }
 
+    // Event listeners para o joystick
     joyPad.addEventListener('pointerdown', e => {
         draggingJoy = true;
         joyPad.setPointerCapture(e.pointerId);
         joyPad.style.cursor = 'grabbing';
         updateJoystickFromPointer(e.clientX, e.clientY);
-    });
+    }, true);
 
-    joyPad.addEventListener('pointermove', e => {
+    document.addEventListener('pointermove', e => {
         if (!draggingJoy) return;
-        updateJoystickFromPointer(e.clientX, e.clientY);
-    });
 
-    function releaseJoystick() {
+        // Verificar se o pointer está ainda dentro do joypad ou próximo
+        const rect = joyPad.getBoundingClientRect();
+        updateJoystickFromPointer(e.clientX, e.clientY);
+    }, true);
+
+    document.addEventListener('pointerup', e => {
         if (!draggingJoy) return;
         draggingJoy = false;
         joyPad.style.cursor = 'grab';
-        // Voltar suavemente ao centro
-        joyKnob.style.transition = 'transform 0.2s ease';
-        syncJoystickUI(0, 0);
-    }
+        // NÃO RESETA MAIS - mantém a posição atual
+    }, true);
 
-    joyPad.addEventListener('pointerup', releaseJoystick);
-    joyPad.addEventListener('pointercancel', releaseJoystick);
-    joyPad.addEventListener('pointerleave', e => {
-        if (draggingJoy) releaseJoystick();
+    document.addEventListener('pointercancel', e => {
+        if (!draggingJoy) return;
+        draggingJoy = false;
+        joyPad.style.cursor = 'grab';
+        // NÃO RESETA MAIS - mantém a posição atual
+    }, true);
+
+    // Botão para resetar joystick manualmente
+    let resetBtn = document.createElement('button');
+    resetBtn.innerText = '⊙ Reset Joy';
+    styleButton(resetBtn, {
+        width: '100%',
+        marginTop: '6px',
+        padding: '6px 8px',
+        borderRadius: '8px',
+        border: '1px solid rgba(0, 229, 255, 0.25)',
+        background: 'rgba(0, 229, 255, 0.08)',
+        color: '#00e5ff',
+        fontWeight: '700',
+        fontSize: '10px',
+        cursor: 'pointer'
     });
-
-    // Atualizar posição com botões de direção
-    setInterval(() => {
-        if (Object.values(directionPressed).some(v => v)) {
-            let newX = offsetX;
-            let newY = offsetY;
-
-            if (directionPressed.left) newX -= dirStep;
-            if (directionPressed.right) newX += dirStep;
-            if (directionPressed.up) newY -= dirStep;
-            if (directionPressed.down) newY += dirStep;
-
-            offsetX = clampOffset(newX);
-            offsetY = clampOffset(newY);
-            joyCoord.innerText = `${offsetX}, ${offsetY}`;
-            updateTransform();
-        }
-    }, 50);
+    resetBtn.addEventListener('click', () => {
+        offsetX = 0;
+        offsetY = 0;
+        currentDx = 0;
+        currentDy = 0;
+        joyKnob.style.transition = 'transform 0.2s ease';
+        syncJoystickUI(0, 0, true);
+    });
+    content.appendChild(resetBtn);
 
     // Toggle Movimentação Viva
     let liveMoveDiv = document.createElement('div');
