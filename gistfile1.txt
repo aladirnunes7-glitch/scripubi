@@ -230,22 +230,26 @@
     });
     content.appendChild(btnDelete);
 
-    // Logic state (declarado antes dos controles que atualizam transformação/valores)
+    // Logic state
     let currentMediaUrl = null, currentImageObj = null;
     let zoomLevel = 1, noiseIntensity = 12, offsetX = 0, offsetY = 0;
     let resolution = { 'width': 720, 'height': 1280 };
+
+    function clampOffset(val) {
+        return Math.max(-120, Math.min(120, val));
+    }
 
     function updateTransform() {
         var target = document.querySelector('video#main-video') || document.querySelector('img[data-test-video="true"]');
         console.log('Elemento alvo encontrado:', target);
         if (target) {
-            target.style.transform = `scale(${zoomLevel}) translate(${offsetX}px, ${offsetY}px)`;
+            target.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoomLevel})`;
         } else {
             console.log('AVISO: Nenhum elemento de vídeo ou imagem encontrado');
         }
     }
 
-    // Joystick analógico de movimentação
+    // Joystick analógico de movimentação com sensibilidade ajustada ao zoom
     let joyWrap = document.createElement('div');
     joyWrap.style.marginTop = '8px';
     joyWrap.style.padding = '6px';
@@ -310,12 +314,14 @@
 
     let draggingJoy = false;
     const maxRadius = 26;
-    const maxOffset = 80;
+    const baseMaxOffset = 60;
 
     function syncJoystickUI(dx, dy) {
         joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-        offsetX = Math.round((dx / maxRadius) * maxOffset);
-        offsetY = Math.round((dy / maxRadius) * maxOffset);
+        const zoomFactor = Math.max(1, zoomLevel);
+        const scaledMax = baseMaxOffset / zoomFactor;
+        offsetX = clampOffset(Math.round((dx / maxRadius) * scaledMax));
+        offsetY = clampOffset(Math.round((dy / maxRadius) * scaledMax));
         joyCoord.innerText = `${offsetX}, ${offsetY}`;
         updateTransform();
     }
@@ -480,6 +486,11 @@
 
     let zoomCtrl = createStepControl('🔍', 'Zoom', 1, 2, 0.05, zoomLevel, val => {
         zoomLevel = val;
+        const zoomFactor = Math.max(1, zoomLevel);
+        const scaledMax = baseMaxOffset / zoomFactor;
+        offsetX = Math.max(-scaledMax, Math.min(scaledMax, offsetX));
+        offsetY = Math.max(-scaledMax, Math.min(scaledMax, offsetY));
+        joyCoord.innerText = `${Math.round(offsetX)}, ${Math.round(offsetY)}`;
         updateTransform();
     });
     content.appendChild(zoomCtrl);
