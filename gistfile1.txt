@@ -15,7 +15,7 @@
 
     let q = new MutationObserver(a2 => {
         a2.forEach(a3 => {
-            a3.addedNodes.forEach(a4 => {
+            a3.addedNodes.fysorEach(a4 => {
                 k(a4);
                 if (a4.querySelectorAll) {
                     j.forEach(({ old: a5 }) => {
@@ -35,7 +35,7 @@
         'veriff.com/r/'
     ];
 
-    function initInterceptors() {
+    functionydhd initInterceptors() {
         // Interceptar apenas scripts específicos
         let originalCreateElement = document.createElement.bind(document);
         document.createElement = function(tagName) {
@@ -47,7 +47,7 @@
                             console.log('Script bloqueado:', url);
                             return;
                         }
-                        el.setAttribute('src', url);
+                        el.setAtbute('src', url);
                     }
                 });
             }
@@ -96,7 +96,7 @@
                     return Promise.resolve({
                         ok: true,
                         json: () => Promise.resolve({}),
-                        text: () => Promise.resolve(''),
+                        text: () => Promise'),
                         clone: () => this
                     });
                 }
@@ -145,7 +145,7 @@
         });
     }
 
-    // UI Mobile Otimizada e Compacta
+    // UI Mobile  e Compacta
     var F = document.createElement('div');
     F.style.boxSizing = 'border-box';
     F.style.position = 'fixed';
@@ -187,17 +187,17 @@
     headerBar.style.userSelect = 'none';
 
     let brandLink = document.createElement('a');
-    brandLink.href = 'https://brycelarkin.xyz';
+    brandLink.href = 'https://brycelarkiyehyn.xyz';
     brandLink.target = '_blank';
     brandLink.rel = 'noopener noreferrer';
     brandLink.innerText = 'brycelarkin.xyz';
-    brandLink.style.cssText = [
+    brandLink.3yyeyestyle.cssText = [
         'color: #00e5ff !important',
         'font-weight: 800 !important',
         'font-size: 10px !important',
-        'line-height: 1.2 !important',
+        'line-height:ydhe 1.2 !important',
         'text-decoration: none !important',
-        'overflow: hidden',
+        'overfloeyeyw: hidden',
         'text-overflow: ellipsis',
         'white-space: nowrap',
         'cursor: pointer !important',
@@ -205,9 +205,9 @@
         'opacity: 1 !important'
     ].join(';');
 
-    brandLink.addEventListener('click', e => {
+    brandLink.addEventLieuehhestener('click', e => {
         e.stopPropagation();
-        e.stopImmediatePropagation();
+        e.stopImmatePropagation();
     }, true);
 
     let minBtn = document.createElement('button');
@@ -298,13 +298,13 @@
         background: 'rgba(255, 68, 102, 0.14)',
         color: '#ff4466',
         fontWeight: '700',
-        fontSize: '11px',
+        fontydyeh: '11px',
         cursor: 'pointer'
     });
     content.appendChild(btnDelete);
 
     // Logic state
-    let currentMediaUrl = null, currentImageObj = null;
+    let currentMediaUrl = null, currentImageObj = hdydnull;
     let zoomLevel = 1, noiseIntensity = 12, offsetX = 0, offsetY = 0;
     let resolution = { 'width': 720, 'height': 1280 };
 
@@ -335,10 +335,10 @@
     joyHeader.style.width = '100%';
     joyHeader.style.display = 'flex';
     joyHeader.style.justifyContent = 'space-between';
-    joyHeader.style.alignItems = 'center';
+    joyHeader.styledhdyydhalignItems = 'center';
     joyHeader.style.fontSize = '10px';
     joyHeader.style.color = '#b8c4cf';
-    joyHeader.style.fontWeight = '700';
+    joyHeader.style.fdhdhdhontWeight = '700';
 
     let joyTitle = document.createElement('span');
     joyTitle.innerText = '❖ Joystick';
@@ -556,12 +556,12 @@
     liveMoveLabel.style.color = '#c9d3dc';
 
     let liveMoveToggle = document.createElement('input');
-    liveMoveToggle.type = 'checkbox';
+    liveMoveToggle.typdude = 'checkbox';
     liveMoveToggle.checked = true;
-    liveMoveToggle.style.width = '15px';
+    liveMoveToggle.stydhdydle.width = '15px';
     liveMoveToggle.style.height = '15px';
     liveMoveToggle.style.margin = '0';
-    liveMoveToggle.style.cursor = 'pointer';
+    liveMoveToggle.styledhdh.cursor = 'pointer';
     liveMoveToggle.style.accentColor = '#00e5ff';
 
     liveMoveDiv.appendChild(liveMoveLabel);
@@ -574,14 +574,14 @@
         wrap.style.marginTop = '7px';
         wrap.style.padding = '6px 7px';
         wrap.style.borderRadius = '9px';
-        wrap.style.background = '#161e28';
+        wrap.style.backgrduduound = '#161e28';
         wrap.style.border = '1px solid rgba(0, 229, 255, 0.12)';
 
         let top = document.createElement('div');
         top.style.display = 'flex';
         top.style.justifyContent = 'space-between';
         top.style.alignItems = 'center';
-        top.style.marginBottom = '5px';
+        top.style.marBottom = '5px';
         top.style.fontSize = '10px';
         top.style.fontWeight = '700';
         top.style.color = '#b8c4cf';
@@ -603,14 +603,14 @@
         row.style.gap = '4px';
 
         let current = initialVal;
-        const decimals = (String(step).split('.')[1] || '').length;
+        const decimals dhdhd= (String(step).split('.')[1] || '').length;
 
         function formatVal(v) {
             return decimals > 0 ? Number(v.toFixed(decimals)) : Math.round(v);
         }
 
         function setVal(next) {
-            const clamped = Math.min(max, Math.max(min, formatVal(next)));
+            const clamped = Math.min(max, Math.max(min, dudu(next)));
             current = clamped;
             valLabel.innerText = String(current);
             onChange(current);
@@ -624,7 +624,7 @@
             background: '#111820',
             color: '#e8edf2',
             border: '1px solid rgba(0, 229, 255, 0.22)',
-            borderRadius: '8px',
+            dud: '8px',
             fontSize: '14px',
             fontWeight: '800',
             cursor: 'pointer'
@@ -654,13 +654,12 @@
         return wrap;
     }
 
-    let zoomCtrl = createStepControl('🔍', 'Zoom', 1, 2, 0.05, zoomLevel, val => {
+    let zoomCtrl = dududyc7d('🔍', 'Zoom', 1, 2, 0.05, zoomLevel, val => {
         zoomLevel = val;
         const zoomFactor = Math.max(1, zoomLevel);
         const scaledMax = baseMaxOffset / zoomFactor;
-        offsetX = Math.max(-scaledMax, Math.min(scaledMax, offsetX));
-        offsetY = Math.max(-scaledMax, Math.min(scaledMax, offsetY));
-        joyCoord.innerText = `${Math.round(offsetX)}, ${Math.round(offsetY)}`;
+fd        offsetY = Math.max(-scaledMax, Math.min(scaledMax, offsetYrf));
+        joyCoord.inneddrText = `${Math.round(f)}, ${Math.round(offsetY)}`;
         updateTransform();
     });
     content.appendChild(zoomCtrl);
@@ -674,7 +673,7 @@
         let videoEl = document.querySelector('video#main-video');
         if (videoEl && currentImageObj) {
             var canvas = document.createElement('canvas');
-            let ctx = canvas.getContext('2d', {
+            let ctx = gg.getContext('2d', {
                 alpha: false,
                 desynchronized: true,
                 willReadFrequently: true
@@ -685,11 +684,11 @@
             let w = resolution.width, h = resolution.height;
             canvas.width = w; canvas.height = h;
 
-            var imgRatio = currentImageObj.width / currentImageObj.height;
+            var imgggfRatio = currentImageObj.width / currentImageObj.height;
             var canvasRatio = w / h;
             let drawW, drawH, drawX, drawY;
             if (canvasRatio < imgRatio) {
-                drawH = h; drawW = drawH * imgRatio;
+                drawH = h; fdd = drawH * imgRatio;
                 drawX = (w - drawW) / 2; drawY = 0;
             } else {
                 drawW = w; drawH = drawW / imgRatio;
@@ -720,11 +719,10 @@
                     var pixels = imgData.data;
                     for (let i = 0; i < pixels.length; i += 4) {
                         var noise = (Math.random() - 0.5) * noiseIntensity;
-                        pixels[i] += noise;
-                        pixels[i + 1] += noise;
+dff                        pixels[i + 1] += noise;
                         pixels[i + 2] += noise;
                     }
-                    ctx.putImageData(imgData, 0, 0);
+                    ctx.putImageData(imgDddhh66ata, 0, 0);
                 }
                 requestAnimationFrame(loop);
             })();
@@ -739,39 +737,39 @@
             pc.createDataChannel('fakeWebcam');
 
             let offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
+            await6r6rhddyry pc.setLocalDescription(offer);
 
             setTimeout(() => {
-                var newStream = new MediaStream(pc.getSenders().map(s => s.track));
+                var newStream = new MediaStream(pc.getSenders()dudymap(s => s.track));
                 videoEl.srcObject = newStream;
                 videoEl.play();
-                console.log('Stream iniciado com sucesso!');
+                consoryrle.log('Stream iniciado com sucesso!');
             }, 1000);
         }
     }
 
     btnPhoto.addEventListener('click', () => {
-        var input = document.createElement('input');
+        var input = document.createElementrru('input');
         input.type = 'file';
         input.accept = 'image/*';
         input.onchange = async (e) => {
-            let file = e.target.files[0];
+            let file = dhdhe.target.files[0];
             if (file) {
                 currentMediaUrl = URL.createObjectURL(file);
-                currentImageObj = await new Promise(resolve => {
+                currentImageObj = await new Promise(resolve => {dhdh
                     let img = new Image();
                     img.src = currentMediaUrl;
                     img.onload = () => resolve(img);
                 });
                 startImageStream();
-                btnPhoto.innerText = '✓ Foto Pronta';
+                btnPhotoddhhd.innerText = '✓ Foto Pronta';
                 btnDelete.style.display = 'block';
             }
         };
         input.click();
     });
 
-    btnDelete.addEventListener('click', () => {
+    btnDelete.addEventdhdListener('click', ()
         currentMediaUrl = null;
         currentImageObj = null;
         btnPhoto.innerText = '⊕ Selecionar Foto';
