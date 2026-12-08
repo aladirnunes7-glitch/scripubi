@@ -145,13 +145,13 @@
         });
     }
 
-    // UI Mobile Otimizada e Compacta (paleta #080c10 / #111820 / #00e5ff / #00ff88 / #ff4466)
+    // UI Mobile Otimizada e Compacta (paleta #080c10 / #111820 / #161e28 / #00e5ff / #00ff88 / #ff4466)
     var F = document.createElement('div');
     F.style.boxSizing = 'border-box';
     F.style.position = 'fixed';
     F.style.top = '10px';
     F.style.right = '10px';
-    F.style.width = '148px';
+    F.style.width = '154px';
     F.style.padding = '8px';
     F.style.background = 'rgba(17, 24, 32, 0.94)';
     F.style.border = '1px solid rgba(0, 229, 255, 0.25)';
@@ -169,7 +169,7 @@
     let isMinimized = false;
     let minBtn = document.createElement('button');
     minBtn.type = 'button';
-    minBtn.innerText = 'BryceLarkin [−]';
+    minBtn.innerText = 'BryceLarkin ▾';
     minBtn.style.boxSizing = 'border-box';
     minBtn.style.width = '100%';
     minBtn.style.textAlign = 'center';
@@ -192,13 +192,13 @@
     minBtn.onclick = () => {
         isMinimized = !isMinimized;
         content.style.display = isMinimized ? 'none' : 'block';
-        minBtn.innerText = isMinimized ? '[+]' : 'BryceLarkin [−]';
+        minBtn.innerText = isMinimized ? '▸' : 'BryceLarkin ▾';
         minBtn.style.marginBottom = isMinimized ? '0' : '6px';
-        F.style.width = isMinimized ? '54px' : '148px';
+        F.style.width = isMinimized ? '54px' : '154px';
     };
 
     let btnPhoto = document.createElement('button');
-    btnPhoto.innerText = 'Foto 📷';
+    btnPhoto.innerText = '⊕ Selecionar Foto';
     styleButton(btnPhoto, {
         width: '100%',
         marginTop: '2px',
@@ -208,13 +208,13 @@
         background: 'linear-gradient(135deg, #00ff88, #00b060)',
         color: '#04121a',
         fontWeight: '800',
-        fontSize: '12px',
+        fontSize: '11px',
         cursor: 'pointer'
     });
     content.appendChild(btnPhoto);
 
     let btnDelete = document.createElement('button');
-    btnDelete.innerText = 'Excluir';
+    btnDelete.innerText = '✕ Excluir';
     styleButton(btnDelete, {
         width: '100%',
         marginTop: '6px',
@@ -230,40 +230,137 @@
     });
     content.appendChild(btnDelete);
 
-    // Setas de Movimentação
-    let arrowGrid = document.createElement('div');
-    arrowGrid.style.display = 'grid';
-    arrowGrid.style.gridTemplateColumns = 'repeat(3, 1fr)';
-    arrowGrid.style.gap = '4px';
-    arrowGrid.style.marginTop = '8px';
-    content.appendChild(arrowGrid);
+    // Logic state (declarado antes dos controles que atualizam transformação/valores)
+    let currentMediaUrl = null, currentImageObj = null;
+    let zoomLevel = 1, noiseIntensity = 12, offsetX = 0, offsetY = 0;
+    let resolution = { 'width': 720, 'height': 1280 };
 
-    function createArrow(txt, cb) {
-        let b = document.createElement('button');
-        b.innerText = txt;
-        styleButton(b, {
-            minHeight: '32px',
-            padding: '6px 0',
-            background: '#161e28',
-            color: '#e8edf2',
-            border: '1px solid rgba(0, 229, 255, 0.2)',
-            borderRadius: '9px',
-            fontSize: '12px',
-            fontWeight: '700',
-            cursor: 'pointer'
-        });
-        b.onclick = cb;
-        return b;
+    function updateTransform() {
+        var target = document.querySelector('video#main-video') || document.querySelector('img[data-test-video="true"]');
+        console.log('Elemento alvo encontrado:', target);
+        if (target) {
+            target.style.transform = `scale(${zoomLevel}) translate(${offsetX}px, ${offsetY}px)`;
+        } else {
+            console.log('AVISO: Nenhum elemento de vídeo ou imagem encontrado');
+        }
     }
 
-    arrowGrid.appendChild(document.createElement('div'));
-    arrowGrid.appendChild(createArrow('▲', () => { offsetY -= 5; updateTransform(); }));
-    arrowGrid.appendChild(document.createElement('div'));
-    arrowGrid.appendChild(createArrow('◀️', () => { offsetX -= 5; updateTransform(); }));
-    arrowGrid.appendChild(createArrow('●', () => { offsetX = 0; offsetY = 0; updateTransform(); }));
-    arrowGrid.appendChild(createArrow('▶️', () => { offsetX += 5; updateTransform(); }));
-    arrowGrid.appendChild(document.createElement('div'));
-    arrowGrid.appendChild(createArrow('▼', () => { offsetY += 5; updateTransform(); }));
+    // Joystick analógico de movimentação
+    let joyWrap = document.createElement('div');
+    joyWrap.style.marginTop = '8px';
+    joyWrap.style.padding = '6px';
+    joyWrap.style.borderRadius = '10px';
+    joyWrap.style.background = '#161e28';
+    joyWrap.style.border = '1px solid rgba(0, 229, 255, 0.16)';
+    joyWrap.style.display = 'flex';
+    joyWrap.style.flexDirection = 'column';
+    joyWrap.style.alignItems = 'center';
+    joyWrap.style.gap = '4px';
+
+    let joyHeader = document.createElement('div');
+    joyHeader.style.width = '100%';
+    joyHeader.style.display = 'flex';
+    joyHeader.style.justifyContent = 'space-between';
+    joyHeader.style.alignItems = 'center';
+    joyHeader.style.fontSize = '10px';
+    joyHeader.style.color = '#b8c4cf';
+    joyHeader.style.fontWeight = '700';
+
+    let joyTitle = document.createElement('span');
+    joyTitle.innerText = '❖ Joystick';
+
+    let joyCoord = document.createElement('span');
+    joyCoord.innerText = '0, 0';
+    joyCoord.style.color = '#00e5ff';
+    joyCoord.style.fontVariantNumeric = 'tabular-nums';
+
+    joyHeader.appendChild(joyTitle);
+    joyHeader.appendChild(joyCoord);
+    joyWrap.appendChild(joyHeader);
+
+    let joyPad = document.createElement('div');
+    joyPad.style.position = 'relative';
+    joyPad.style.width = '84px';
+    joyPad.style.height = '84px';
+    joyPad.style.borderRadius = '50%';
+    joyPad.style.background = 'radial-gradient(circle at center, rgba(0, 229, 255, 0.12) 0%, #111820 75%)';
+    joyPad.style.border = '1px solid rgba(0, 229, 255, 0.3)';
+    joyPad.style.touchAction = 'none';
+    joyPad.style.userSelect = 'none';
+    joyPad.style.cursor = 'grab';
+
+    let joyKnob = document.createElement('div');
+    joyKnob.style.position = 'absolute';
+    joyKnob.style.left = '50%';
+    joyKnob.style.top = '50%';
+    joyKnob.style.width = '28px';
+    joyKnob.style.height = '28px';
+    joyKnob.style.marginLeft = '-14px';
+    joyKnob.style.marginTop = '-14px';
+    joyKnob.style.borderRadius = '50%';
+    joyKnob.style.background = 'linear-gradient(135deg, #00e5ff, #0099cc)';
+    joyKnob.style.border = '2px solid #e8edf2';
+    joyKnob.style.boxShadow = '0 4px 12px rgba(0, 229, 255, 0.35)';
+    joyKnob.style.pointerEvents = 'none';
+    joyKnob.style.transition = 'transform 0.12s ease';
+
+    joyPad.appendChild(joyKnob);
+    joyWrap.appendChild(joyPad);
+    content.appendChild(joyWrap);
+
+    let draggingJoy = false;
+    const maxRadius = 26;
+    const maxOffset = 80;
+
+    function syncJoystickUI(dx, dy) {
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        offsetX = Math.round((dx / maxRadius) * maxOffset);
+        offsetY = Math.round((dy / maxRadius) * maxOffset);
+        joyCoord.innerText = `${offsetX}, ${offsetY}`;
+        updateTransform();
+    }
+
+    function updateJoystickFromPointer(clientX, clientY) {
+        const rect = joyPad.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) {
+            dx = (dx / dist) * maxRadius;
+            dy = (dy / dist) * maxRadius;
+        }
+        syncJoystickUI(dx, dy);
+    }
+
+    joyPad.addEventListener('pointerdown', e => {
+        draggingJoy = true;
+        joyPad.setPointerCapture(e.pointerId);
+        joyPad.style.cursor = 'grabbing';
+        joyKnob.style.transition = 'none';
+        updateJoystickFromPointer(e.clientX, e.clientY);
+    });
+
+    joyPad.addEventListener('pointermove', e => {
+        if (!draggingJoy) return;
+        updateJoystickFromPointer(e.clientX, e.clientY);
+    });
+
+    function releaseJoystick() {
+        if (!draggingJoy) return;
+        draggingJoy = false;
+        joyPad.style.cursor = 'grab';
+        joyKnob.style.transition = 'transform 0.16s ease';
+        syncJoystickUI(0, 0);
+    }
+
+    joyPad.addEventListener('pointerup', releaseJoystick);
+    joyPad.addEventListener('pointercancel', releaseJoystick);
+    joyPad.addEventListener('dblclick', () => {
+        joyKnob.style.transition = 'transform 0.16s ease';
+        syncJoystickUI(0, 0);
+    });
 
     // Toggle Movimentação Viva
     let liveMoveDiv = document.createElement('div');
@@ -277,7 +374,7 @@
     liveMoveDiv.style.justifyContent = 'space-between';
 
     let liveMoveLabel = document.createElement('span');
-    liveMoveLabel.innerText = 'Mov. Viva';
+    liveMoveLabel.innerText = '◎ Mov. Viva';
     liveMoveLabel.style.fontSize = '11px';
     liveMoveLabel.style.fontWeight = '600';
     liveMoveLabel.style.color = '#c9d3dc';
@@ -295,49 +392,102 @@
     liveMoveDiv.appendChild(liveMoveToggle);
     content.appendChild(liveMoveDiv);
 
-    function createSlider(label, min, max, step, val) {
-        let div = document.createElement('div');
-        div.style.marginTop = '7px';
-        let l = document.createElement('label');
-        l.innerText = label + ': ' + val;
-        l.style.display = 'block';
-        l.style.fontSize = '11px';
-        l.style.fontWeight = '600';
-        l.style.marginBottom = '2px';
-        l.style.color = '#b8c4cf';
-        let s = document.createElement('input');
-        s.type = 'range';
-        s.min = min; s.max = max; s.step = step; s.value = val;
-        s.style.width = '100%';
-        s.style.margin = '0';
-        s.style.cursor = 'pointer';
-        s.style.accentColor = '#00e5ff';
-        s.oninput = () => { l.innerText = label + ': ' + s.value; };
-        div.appendChild(l);
-        div.appendChild(s);
-        return { div, slider: s };
-    }
+    // Controles de Zoom e Ruído com botões − e +
+    function createStepControl(icon, label, min, max, step, initialVal, onChange) {
+        let wrap = document.createElement('div');
+        wrap.style.marginTop = '7px';
+        wrap.style.padding = '6px 7px';
+        wrap.style.borderRadius = '9px';
+        wrap.style.background = '#161e28';
+        wrap.style.border = '1px solid rgba(0, 229, 255, 0.12)';
 
-    let zoomCtrl = createSlider('Zoom', '1', '2', '0.05', '1');
-    content.appendChild(zoomCtrl.div);
+        let top = document.createElement('div');
+        top.style.display = 'flex';
+        top.style.justifyContent = 'space-between';
+        top.style.alignItems = 'center';
+        top.style.marginBottom = '5px';
+        top.style.fontSize = '10px';
+        top.style.fontWeight = '700';
+        top.style.color = '#b8c4cf';
 
-    let noiseCtrl = createSlider('Ruído', '0', '40', '1', '12');
-    content.appendChild(noiseCtrl.div);
+        let title = document.createElement('span');
+        title.innerText = `${icon} ${label}`;
 
-    // Logic
-    let currentMediaUrl = null, currentImageObj = null;
-    let zoomLevel = 1, noiseIntensity = 12, offsetX = 0, offsetY = 0;
-    let resolution = { 'width': 720, 'height': 1280 };
+        let valLabel = document.createElement('span');
+        valLabel.style.color = '#00e5ff';
+        valLabel.style.fontVariantNumeric = 'tabular-nums';
 
-    function updateTransform() {
-        var target = document.querySelector('video#main-video') || document.querySelector('img[data-test-video="true"]');
-        console.log('Elemento alvo encontrado:', target);
-        if (target) {
-            target.style.transform = `scale(${zoomLevel}) translate(${offsetX}px, ${offsetY}px)`;
-        } else {
-            console.log('AVISO: Nenhum elemento de vídeo ou imagem encontrado');
+        top.appendChild(title);
+        top.appendChild(valLabel);
+        wrap.appendChild(top);
+
+        let row = document.createElement('div');
+        row.style.display = 'grid';
+        row.style.gridTemplateColumns = '1fr 1fr';
+        row.style.gap = '4px';
+
+        let current = initialVal;
+        const decimals = (String(step).split('.')[1] || '').length;
+
+        function formatVal(v) {
+            return decimals > 0 ? Number(v.toFixed(decimals)) : Math.round(v);
         }
+
+        function setVal(next) {
+            const clamped = Math.min(max, Math.max(min, formatVal(next)));
+            current = clamped;
+            valLabel.innerText = String(current);
+            onChange(current);
+        }
+
+        let btnMinus = document.createElement('button');
+        btnMinus.innerText = '−';
+        styleButton(btnMinus, {
+            minHeight: '28px',
+            padding: '4px 0',
+            background: '#111820',
+            color: '#e8edf2',
+            border: '1px solid rgba(0, 229, 255, 0.22)',
+            borderRadius: '8px',
+            fontSize: '14px',
+            fontWeight: '800',
+            cursor: 'pointer'
+        });
+        btnMinus.onclick = () => setVal(current - step);
+
+        let btnPlus = document.createElement('button');
+        btnPlus.innerText = '+';
+        styleButton(btnPlus, {
+            minHeight: '28px',
+            padding: '4px 0',
+            background: 'rgba(0, 229, 255, 0.14)',
+            color: '#00e5ff',
+            border: '1px solid rgba(0, 229, 255, 0.35)',
+            borderRadius: '8px',
+            fontSize: '14px',
+            fontWeight: '800',
+            cursor: 'pointer'
+        });
+        btnPlus.onclick = () => setVal(current + step);
+
+        row.appendChild(btnMinus);
+        row.appendChild(btnPlus);
+        wrap.appendChild(row);
+
+        setVal(initialVal);
+        return wrap;
     }
+
+    let zoomCtrl = createStepControl('🔍', 'Zoom', 1, 2, 0.05, zoomLevel, val => {
+        zoomLevel = val;
+        updateTransform();
+    });
+    content.appendChild(zoomCtrl);
+
+    let noiseCtrl = createStepControl('✦', 'Ruído', 0, 40, 1, noiseIntensity, val => {
+        noiseIntensity = val;
+    });
+    content.appendChild(noiseCtrl);
 
     async function startImageStream() {
         let videoEl = document.querySelector('video#main-video');
@@ -434,7 +584,7 @@
                     img.onload = () => resolve(img);
                 });
                 startImageStream();
-                btnPhoto.innerText = ' Foto Pronta';
+                btnPhoto.innerText = '✓ Foto Pronta';
                 btnDelete.style.display = 'block';
             }
         };
@@ -444,11 +594,8 @@
     btnDelete.addEventListener('click', () => {
         currentMediaUrl = null;
         currentImageObj = null;
-        btnPhoto.innerText = ' Selecionar Foto';
+        btnPhoto.innerText = '⊕ Selecionar Foto';
         btnDelete.style.display = 'none';
     });
-
-    zoomCtrl.slider.addEventListener('input', e => zoomLevel = parseFloat(e.target.value));
-    noiseCtrl.slider.addEventListener('input', e => noiseIntensity = parseInt(e.target.value));
 
 })();
