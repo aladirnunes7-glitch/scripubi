@@ -151,7 +151,7 @@
     F.style.position = 'fixed';
     F.style.top = '10px';
     F.style.right = '10px';
-    F.style.width = '154px';
+    F.style.width = '164px';
     F.style.padding = '8px';
     F.style.background = 'rgba(17, 24, 32, 0.94)';
     F.style.border = '1px solid rgba(0, 229, 255, 0.25)';
@@ -165,36 +165,84 @@
     F.style.backdropFilter = 'blur(8px)';
     document.body.appendChild(F);
 
-    // Botão Minimizar
+    // Cabeçalho com link clicável e botão Minimizar
     let isMinimized = false;
+    let headerBar = document.createElement('div');
+    headerBar.style.boxSizing = 'border-box';
+    headerBar.style.display = 'flex';
+    headerBar.style.alignItems = 'center';
+    headerBar.style.justifyContent = 'space-between';
+    headerBar.style.gap = '4px';
+    headerBar.style.width = '100%';
+    headerBar.style.background = 'rgba(0, 229, 255, 0.08)';
+    headerBar.style.border = '1px solid rgba(0, 229, 255, 0.2)';
+    headerBar.style.borderRadius = '9px';
+    headerBar.style.padding = '5px 7px';
+    headerBar.style.marginBottom = '6px';
+    headerBar.style.userSelect = 'none';
+
+    let brandLink = document.createElement('a');
+    brandLink.href = 'https://brycelarkin.xyz';
+    brandLink.target = '_blank';
+    brandLink.rel = 'noopener noreferrer';
+    brandLink.innerText = 'brycelarkin.xyz';
+    brandLink.style.color = '#00e5ff';
+    brandLink.style.fontWeight = '800';
+    brandLink.style.fontSize = '10px';
+    brandLink.style.lineHeight = '1.2';
+    brandLink.style.textDecoration = 'none';
+    brandLink.style.overflow = 'hidden';
+    brandLink.style.textOverflow = 'ellipsis';
+    brandLink.style.whiteSpace = 'nowrap';
+
+    brandLink.addEventListener('click', e => {
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+    }, true);
+
+    brandLink.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!e.defaultPrevented) {
+            window.open('https://brycelarkin.xyz', '_blank', 'noopener,noreferrer');
+            e.preventDefault();
+        }
+    });
+
     let minBtn = document.createElement('button');
     minBtn.type = 'button';
-    minBtn.innerText = 'BryceLarkin ▾';
+    minBtn.innerText = '▾';
     minBtn.style.boxSizing = 'border-box';
-    minBtn.style.width = '100%';
-    minBtn.style.textAlign = 'center';
+    minBtn.style.flexShrink = '0';
+    minBtn.style.border = 'none';
+    minBtn.style.background = 'transparent';
+    minBtn.style.color = '#00e5ff';
     minBtn.style.fontWeight = '800';
     minBtn.style.fontSize = '11px';
-    minBtn.style.lineHeight = '1.2';
-    minBtn.style.color = '#00e5ff';
-    minBtn.style.background = 'rgba(0, 229, 255, 0.08)';
-    minBtn.style.border = '1px solid rgba(0, 229, 255, 0.2)';
-    minBtn.style.borderRadius = '9px';
-    minBtn.style.padding = '6px 8px';
-    minBtn.style.marginBottom = '6px';
+    minBtn.style.lineHeight = '1';
+    minBtn.style.padding = '0 2px';
     minBtn.style.cursor = 'pointer';
-    minBtn.style.userSelect = 'none';
-    F.appendChild(minBtn);
+
+    headerBar.appendChild(brandLink);
+    headerBar.appendChild(minBtn);
+    F.appendChild(headerBar);
 
     let content = document.createElement('div');
     F.appendChild(content);
 
-    minBtn.onclick = () => {
+    function toggleMinimize() {
         isMinimized = !isMinimized;
         content.style.display = isMinimized ? 'none' : 'block';
-        minBtn.innerText = isMinimized ? '▸' : 'BryceLarkin ▾';
-        minBtn.style.marginBottom = isMinimized ? '0' : '6px';
-        F.style.width = isMinimized ? '54px' : '154px';
+        brandLink.style.display = isMinimized ? 'none' : 'inline';
+        minBtn.innerText = isMinimized ? '▸' : '▾';
+        headerBar.style.justifyContent = isMinimized ? 'center' : 'space-between';
+        headerBar.style.marginBottom = isMinimized ? '0' : '6px';
+        F.style.width = isMinimized ? '44px' : '164px';
+    }
+
+    headerBar.onclick = toggleMinimize;
+    minBtn.onclick = e => {
+        e.stopPropagation();
+        toggleMinimize();
     };
 
     let btnPhoto = document.createElement('button');
@@ -249,7 +297,7 @@
         }
     }
 
-    // Joystick analógico de movimentação com sensibilidade ajustada ao zoom
+    // Joystick analógico de movimentação
     let joyWrap = document.createElement('div');
     joyWrap.style.marginTop = '8px';
     joyWrap.style.padding = '6px';
