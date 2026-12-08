@@ -191,14 +191,19 @@
     brandLink.target = '_blank';
     brandLink.rel = 'noopener noreferrer';
     brandLink.innerText = 'brycelarkin.xyz';
-    brandLink.style.setProperty('color', '#00e5ff', 'important');
-    brandLink.style.fontWeight = '800';
-    brandLink.style.fontSize = '10px';
-    brandLink.style.lineHeight = '1.2';
-    brandLink.style.textDecoration = 'none';
-    brandLink.style.overflow = 'hidden';
-    brandLink.style.textOverflow = 'ellipsis';
-    brandLink.style.whiteSpace = 'nowrap';
+    brandLink.style.cssText = [
+        'color: #00e5ff !important',
+        'font-weight: 800 !important',
+        'font-size: 10px !important',
+        'line-height: 1.2 !important',
+        'text-decoration: none !important',
+        'overflow: hidden',
+        'text-overflow: ellipsis',
+        'white-space: nowrap',
+        'cursor: pointer !important',
+        'visibility: visible !important',
+        'opacity: 1 !important'
+    ].join(';');
 
     brandLink.addEventListener('click', e => {
         e.stopPropagation();
@@ -234,27 +239,33 @@
     let content = document.createElement('div');
     F.appendChild(content);
 
-    let sabioLabel = document.createElement('div');
+    let sabioLabel = document.createElement('span');
     sabioLabel.textContent = 'SabioX7';
-    sabioLabel.style.setProperty('display', 'block', 'important');
-    sabioLabel.style.setProperty('color', '#00e5ff', 'important');
-    sabioLabel.style.setProperty('opacity', '1', 'important');
-    sabioLabel.style.setProperty('visibility', 'visible', 'important');
-    sabioLabel.style.flexShrink = '0';
-    sabioLabel.style.marginTop = '7px';
-    sabioLabel.style.paddingTop = '6px';
-    sabioLabel.style.borderTop = '1px solid rgba(0, 229, 255, 0.2)';
-    sabioLabel.style.textAlign = 'center';
-    sabioLabel.style.fontSize = '10px';
-    sabioLabel.style.fontWeight = '800';
-    sabioLabel.style.letterSpacing = '0.04em';
+    sabioLabel.style.cssText = [
+        'all: initial',
+        'display: block !important',
+        'width: 100% !important',
+        'box-sizing: border-box !important',
+        'margin-top: 7px !important',
+        'padding-top: 6px !important',
+        'border-top: 1px solid rgba(0, 229, 255, 0.22) !important',
+        'text-align: center !important',
+        'font-family: sans-serif !important',
+        'font-size: 11px !important',
+        'font-weight: 800 !important',
+        'line-height: 1.2 !important',
+        'letter-spacing: 0.04em !important',
+        'color: #00e5ff !important',
+        'visibility: visible !important',
+        'opacity: 1 !important'
+    ].join(';');
     F.appendChild(sabioLabel);
 
     function toggleMinimize() {
         isMinimized = !isMinimized;
         content.style.display = isMinimized ? 'none' : 'block';
         sabioLabel.style.setProperty('display', isMinimized ? 'none' : 'block', 'important');
-        brandLink.style.display = isMinimized ? 'none' : 'inline';
+        brandLink.style.setProperty('display', isMinimized ? 'none' : 'inline', 'important');
         minBtn.innerText = isMinimized ? '▸' : '▾';
         headerBar.style.justifyContent = isMinimized ? 'center' : 'space-between';
         headerBar.style.marginBottom = isMinimized ? '0' : '6px';
